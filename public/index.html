@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Desafio Giro - MEU ANO EM MOVIMENTO - 2026</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
+    body {
+      background: #0d1015; color: #f8fafc;
+      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+      padding: 14px 10px 48px; gap: 14px;
+    }
+    .topbar {
+      width: 100%; max-width: 430px; text-align: center;
+      font-size: 14px; font-weight: 800; letter-spacing: 0.5px; color: #fc4c02;
+    }
+    .card {
+      width: 100%; max-width: 430px; background: #171c24;
+      border: 1px solid #2b323d; border-radius: 14px; padding: 18px;
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .hidden { display: none !important; }
+    label { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px; }
+    input, textarea, select {
+      width: 100%; background: #0d1015; border: 1px solid #394354;
+      border-radius: 8px; color: #fff; padding: 11px; font-size: 14px;
+    }
+    textarea { height: 74px; resize: none; }
+    .btn {
+      background: #fc4c02; color: #fff; border: none; border-radius: 8px;
+      padding: 12px; font-weight: 800; font-size: 14px; cursor: pointer; text-align: center; width: 100%;
+    }
+    .btn.sec { background: #2b3442; }
+    .btn.outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; font-size: 12px; padding: 9px; }
+    .btn-row { display: flex; gap: 8px; }
+    .btn-row > * { flex: 1; }
+    .info-box {
+      background: #11161d; border: 1px solid #2b3442; border-radius: 10px;
+      padding: 12px; font-size: 13px; line-height: 1.5; color: #cbd5e1; text-align: center;
+    }
+    .info-box.ok { border-color: #22c55e; background: #0f2417; color: #86efac; }
+    .info-box.warn { border-color: #eab308; background: #26200b; color: #fde047; }
+    .err { color: #f87171; font-size: 12px; text-align: center; }
+
+    /* Flyer 4:5 */
+    .flyer {
+      width: 100%; max-width: 430px; aspect-ratio: 4 / 5;
+      background: #0d1015; border-radius: 16px; overflow: hidden;
+      position: relative; border: 1px solid #2b323d;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+      touch-action: none; user-select: none;
+    }
+    .photo-layer { position: absolute; inset: 0; background: #1e293b; overflow: hidden; cursor: grab; z-index: 1; }
+    #fFoto {
+      position: absolute; top: 50%; left: 50%; min-width: 100%; min-height: 100%;
+      transform: translate(-50%, -50%) scale(1); transform-origin: center center; pointer-events: none;
+    }
+    .overlay-grad {
+      position: absolute; inset: 0; pointer-events: none; z-index: 2;
+      background: linear-gradient(180deg, rgba(13,16,21,0.6) 0%, rgba(13,16,21,0) 24%, rgba(13,16,21,0) 52%, rgba(13,16,21,0.92) 100%);
+    }
+    .flyer.layout-right .overlay-grad {
+      background: linear-gradient(180deg, rgba(13,16,21,0.6) 0%, rgba(13,16,21,0) 22%),
+                  linear-gradient(180deg, rgba(13,16,21,0) 78%, rgba(13,16,21,0.88) 100%),
+                  linear-gradient(90deg, rgba(13,16,21,0) 35%, rgba(13,16,21,0.94) 100%);
+    }
+    .header-fixed { position: absolute; top: 0; left: 0; right: 0; z-index: 4; pointer-events: none; }
+    .header-fixed img { width: 100%; height: auto; display: block; }
+    .header-fallback {
+      width: 100%; padding: 14px 16px 26px; text-align: center;
+      background: linear-gradient(180deg, rgba(13,16,21,0.95) 0%, rgba(13,16,21,0) 100%);
+      font-weight: 900; font-size: 15px; letter-spacing: 1.5px; color: #fff; text-transform: uppercase;
+    }
+    .header-fallback span { color: #fc4c02; }
+    .footer-fixed { position: absolute; bottom: 0; left: 0; right: 0; z-index: 4; pointer-events: none; }
+    .footer-fixed img { width: 100%; height: auto; display: block; }
+    .footer-fallback {
+      width: 100%; padding: 20px 16px 10px; text-align: center;
+      background: linear-gradient(0deg, rgba(13,16,21,0.96) 0%, rgba(13,16,21,0) 100%);
+      font-size: 10px; font-weight: 700; letter-spacing: 1.6px; color: #cbd5e1; text-transform: uppercase;
+    }
+    .stats-panel {
+      position: absolute; z-index: 5; pointer-events: none;
+      display: flex; flex-direction: column; gap: 7px; left: 14px; right: 14px; bottom: 38px;
+    }
+    .athlete-tag { font-size: 9.5px; color: #fc4c02; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
+    .athlete-name { font-size: 20px; font-weight: 900; text-transform: uppercase; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
+    .athlete-city { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+    .mod-card {
+      background: rgba(15,20,28,0.82); border: 1px solid rgba(255,255,255,0.12);
+      border-left: 3px solid #fc4c02; border-radius: 10px; padding: 8px 10px; backdrop-filter: blur(4px);
+    }
+    .mod-card-head { font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #fc4c02; margin-bottom: 4px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .stat-item { text-align: center; }
+    .stat-lbl { font-size: 8.5px; color: #cbd5e1; text-transform: uppercase; font-weight: 700; opacity: 0.85; }
+    .stat-val { font-size: 13px; font-weight: 900; color: #fff; margin-top: 1px; }
+    .flyer.layout-right .stats-panel { left: auto; right: 12px; bottom: 40px; width: 156px; text-align: right; }
+    .flyer.layout-right .athlete-name { font-size: 16px; }
+    .flyer.layout-right .mod-card { border-left: 1px solid rgba(255,255,255,0.12); border-right: 3px solid #fc4c02; }
+    .flyer.layout-right .stats-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
+    .flyer.layout-right .stat-item { text-align: right; }
+    .zoom-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbd5e1; }
+    .zoom-row input[type="range"] { flex: 1; accent-color: #fc4c02; }
+  </style>
+</head>
+<body>
+
+  <div class="topbar">Desafio Giro - MEU ANO EM MOVIMENTO - 2026</div>
+
+  <!-- TELA 1: CPF -->
+  <div class="card" id="stepCpf">
+    <p style="font-size:13px; color:#cbd5e1; text-align:center;">Digite seu CPF para acessar seu resumo anual de 2026.</p>
+    <div>
+      <label>CPF do participante</label>
+      <input type="text" id="inCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" />
+    </div>
+    <button class="btn" id="btnValidar" onclick="validarCpf()">Acessar</button>
+    <div class="err" id="errCpf"></div>
+  </div>
+
+  <!-- TELA 2: ENVIO DE LINK E FOTO -->
+  <div class="card hidden" id="stepEnvio">
+    <div class="info-box ok" id="boasVindas"></div>
+    <div>
+      <label>Link da sua atividade no Strava</label>
+      <textarea id="inLink" placeholder="Confira minha atividade no Strava: https://strava.app.link/..."></textarea>
+    </div>
+    <div>
+      <label>Sua foto para o flyer</label>
+      <input type="file" id="inFoto" accept="image/*" />
+    </div>
+    <button class="btn" id="btnEnviarPedido" onclick="enviarPedido()">Gerar Meu Flyer</button>
+    <button class="btn outline" onclick="sairTrocarUsuario()">Sair / Trocar de usuário</button>
+    <div class="err" id="errEnvio"></div>
+  </div>
+
+  <!-- TELA 3: AGUARDANDO / FILA -->
+  <div class="card hidden" id="stepStatus">
+    <div class="info-box warn" id="msgStatus"></div>
+    <button class="btn" onclick="atualizarStatus()">Atualizar status</button>
+    <button class="btn outline" onclick="sairTrocarUsuario()">Sair / Trocar de usuário</button>
+  </div>
+
+  <!-- TELA 4: FLYER PRONTO -->
+  <div class="card hidden" id="stepFlyer">
+    <div class="info-box ok" id="helloFlyer"></div>
+
+    <div>
+      <label>Escolha a modalidade</label>
+      <select id="selModalidade" onchange="renderFlyerStats()"></select>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn sec" id="btnBase" onclick="mudarLayout('base')">Dados na Base</button>
+      <button class="btn sec" id="btnRight" onclick="mudarLayout('right')">Dados à Direita</button>
+    </div>
+
+    <div class="zoom-row">
+      <span>Zoom:</span>
+      <input type="range" id="zoomRange" min="0.5" max="3" step="0.05" value="1" />
+      <button class="btn sec" style="width:auto; padding:5px 10px; font-size:11px;" onclick="resetarFoto()">Centralizar</button>
+    </div>
+
+    <div class="flyer" id="flyer">
+      <div class="photo-layer" id="photoLayer">
+        <img id="fFoto" alt="Foto do atleta" />
+      </div>
+      <div class="overlay-grad"></div>
+
+      <div class="header-fixed">
+        <img src="cabecalho.png" alt="Cabeçalho" onerror="this.style.display='none'; document.getElementById('hFall').style.display='block';" />
+        <div class="header-fallback" id="hFall" style="display:none;">DESAFIO <span>GIRO</span> • 2026</div>
+      </div>
+
+      <div class="stats-panel">
+        <div>
+          <div class="athlete-tag">Meu Ano em Movimento • 2026</div>
+          <div class="athlete-name" id="fNome">ATLETA</div>
+          <div class="athlete-city" id="fCidade"></div>
+        </div>
+        <div class="mod-card">
+          <div class="mod-card-head" id="fModNome">Modalidade</div>
+          <div class="stats-grid">
+            <div class="stat-item"><div class="stat-lbl">Ativ.</div><div class="stat-val" id="fAtiv">0</div></div>
+            <div class="stat-item"><div class="stat-lbl">Dist.</div><div class="stat-val" id="fDist">0 km</div></div>
+            <div class="stat-item"><div class="stat-lbl">Elev.</div><div class="stat-val" id="fElev">0 m</div></div>
+            <div class="stat-item"><div class="stat-lbl">Tempo</div><div class="stat-val" id="fTempo">0h</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-fixed">
+        <img src="rodape.png" alt="Rodapé" onerror="this.style.display='none'; document.getElementById('fFall').style.display='block';" />
+        <div class="footer-fallback" id="fFall" style="display:none;">Desafio Giro • Nova Olinda do Maranhão - MA</div>
+      </div>
+    </div>
+
+    <button class="btn" onclick="baixarFlyer()">⬇ Baixar Flyer (PNG)</button>
+    <button class="btn outline" onclick="sairTrocarUsuario()">Sair / Trocar de usuário</button>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxH9TMzrwoYVDjzn2-HtLzw8KUSjutlnxeRecEOOuvryLIzHKZHO4EW9Nz1Oqh8SKHluA/exec';
+
+    let atletaAtual = { cpf: '', nome: '', cidade: '', dados: null, fotoUrl: '' };
+    let pollingTimer = null;
+    let posX = 0, posY = 0, scale = 1, dragging = false, startX = 0, startY = 0;
+
+    // Máscara de CPF
+    document.getElementById('inCpf').addEventListener('input', (e) => {
+      let v = e.target.value.replace(/\D/g, '').slice(0, 11);
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d)/, '$1.$2');
+      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+      e.target.value = v;
+    });
+
+    function mostrarTela(id) {
+      ['stepCpf', 'stepEnvio', 'stepStatus', 'stepFlyer'].forEach(t => {
+        document.getElementById(t).classList.toggle('hidden', t !== id);
+      });
+    }
+
+    function sairTrocarUsuario() {
+      if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; }
+      atletaAtual = { cpf: '', nome: '', cidade: '', dados: null, fotoUrl: '' };
+      document.getElementById('inCpf').value = '';
+      document.getElementById('inLink').value = '';
+      document.getElementById('inFoto').value = '';
+      document.getElementById('errCpf').textContent = '';
+      document.getElementById('errEnvio').textContent = '';
+      document.getElementById('fFoto').src = '';
+      resetarFoto();
+      mostrarTela('stepCpf');
+    }
+
+    async function validarCpf() {
+      const cpf = document.getElementById('inCpf').value.replace(/\D/g, '');
+      const err = document.getElementById('errCpf');
+      err.textContent = '';
+      if (cpf.length !== 11) { err.textContent = 'Digite os 11 números do CPF.'; return; }
+
+      const btn = document.getElementById('btnValidar');
+      btn.disabled = true; btn.textContent = 'Verificando...';
+
+      try {
+        const resp = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'validate_cpf', cpf })
+        });
+        const data = await resp.json();
+        if (!data.ok) { err.textContent = data.erro || 'CPF não encontrado.'; return; }
+
+        atletaAtual = { cpf, nome: data.nome, cidade: data.cidade, dados: data.pedido?.dados || null, fotoUrl: data.pedido?.fotoUrl || '' };
+
+        if (data.pedido && data.pedido.status === 'PRONTO' && data.pedido.dados) {
+          abrirTelaFlyer();
+        } else if (data.pedido && (data.pedido.status === 'PENDENTE' || data.pedido.status === 'PROCESSANDO')) {
+          abrirTelaStatus(data.pcOnline, data.pedido.status);
+        } else {
+          document.getElementById('boasVindas').innerHTML = `Olá, <strong>${data.nome}</strong> (${data.cidade})!`;
+          mostrarTela('stepEnvio');
+        }
+      } catch (e) {
+        err.textContent = 'Erro ao conectar. Tente novamente.';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Acessar';
+      }
+    }
+
+    async function enviarPedido() {
+      const linkStrava = document.getElementById('inLink').value.trim();
+      const file = document.getElementById('inFoto').files[0];
+      const err = document.getElementById('errEnvio');
+      err.textContent = '';
+      if (!linkStrava) { err.textContent = 'Cole o link da sua atividade do Strava.'; return; }
+
+      const btn = document.getElementById('btnEnviarPedido');
+      btn.disabled = true; btn.textContent = 'Enviando...';
+
+      let fotoBase64 = '', fotoMime = '';
+      if (file) {
+        const dataUrl = await new Promise(res => {
+          const r = new FileReader();
+          r.onload = () => res(r.result);
+          r.readAsDataURL(file);
+        });
+        const parts = dataUrl.split(',');
+        fotoMime = file.type || 'image/jpeg';
+        fotoBase64 = parts[1] || '';
+      }
+
+      try {
+        const resp = await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'submit_order', cpf: atletaAtual.cpf, linkStrava, fotoBase64, fotoMime })
+        });
+        const data = await resp.json();
+        if (!data.ok) { err.textContent = data.erro || 'Erro ao enviar.'; return; }
+        atletaAtual.fotoUrl = data.fotoUrl || '';
+        abrirTelaStatus(data.pcOnline, 'PENDENTE');
+      } catch (e) {
+        err.textContent = 'Erro ao enviar pedido.';
+      } finally {
+        btn.disabled = false; btn.textContent = 'Gerar Meu Flyer';
+      }
+    }
+
+    function abrirTelaStatus(pcOnline, status) {
+      mostrarTela('stepStatus');
+      const box = document.getElementById('msgStatus');
+      box.innerHTML = pcOnline
+        ? `⏳ <strong>Processando seu flyer...</strong><br>Aguarde alguns segundos, estamos buscando seus dados de 2026 no Strava.`
+        : `🕒 <strong>Pedido na fila (${status})</strong><br>Assim que estiver pronto, você será avisado no WhatsApp.`;
+
+      if (pollingTimer) clearInterval(pollingTimer);
+      pollingTimer = setInterval(atualizarStatus, 8000);
+    }
+
+    async function atualizarStatus() {
+      if (!atletaAtual.cpf) return;
+      try {
+        const resp = await fetch(`${APPS_SCRIPT_URL}?action=check_status&cpf=${encodeURIComponent(atletaAtual.cpf)}`);
+        const data = await resp.json();
+        if (data.ok && data.status === 'PRONTO' && data.dados) {
+          clearInterval(pollingTimer); pollingTimer = null;
+          atletaAtual.dados = data.dados;
+          atletaAtual.fotoUrl = data.fotoUrl || atletaAtual.fotoUrl;
+          abrirTelaFlyer();
+        } else if (data.ok && data.status === 'ERRO') {
+          clearInterval(pollingTimer); pollingTimer = null;
+          document.getElementById('msgStatus').innerHTML = `⚠️ <strong>Erro:</strong> ${data.observacao || 'Não foi possível ler seu perfil.'}`;
+        }
+      } catch (e) {}
+    }
+
+    function extrairIdDrive(url) {
+      const m = String(url || '').match(/[?&]id=([^&]+)/);
+      return m ? m[1] : null;
+    }
+
+    function abrirTelaFlyer() {
+      mostrarTela('stepFlyer');
+      document.getElementById('helloFlyer').innerHTML = `🎉 Flyer pronto para <strong>${atletaAtual.nome}</strong>! Arraste a foto para enquadrar.`;
+      document.getElementById('fNome').textContent = atletaAtual.nome;
+      document.getElementById('fCidade').textContent = atletaAtual.cidade;
+
+      const fFoto = document.getElementById('fFoto');
+      const driveId = extrairIdDrive(atletaAtual.fotoUrl);
+      fFoto.src = driveId ? `/foto-proxy?id=${encodeURIComponent(driveId)}` : atletaAtual.fotoUrl;
+      resetarFoto();
+
+      const sel = document.getElementById('selModalidade');
+      sel.innerHTML = '';
+      (atletaAtual.dados?.modalidades || []).forEach((m, i) => {
+        const opt = document.createElement('option');
+        opt.value = i;
+        opt.textContent = `${m.nome} (${m.atividades} ativ. • ${m.distancia})`;
+        sel.appendChild(opt);
+      });
+      renderFlyerStats();
+    }
+
+    function renderFlyerStats() {
+      const mods = atletaAtual.dados?.modalidades || [];
+      const idx = parseInt(document.getElementById('selModalidade').value, 10) || 0;
+      const m = mods[idx];
+      if (!m) return;
+      document.getElementById('fModNome').textContent = m.nome;
+      document.getElementById('fAtiv').textContent = m.atividades || '0';
+      document.getElementById('fDist').textContent = m.distancia || '0 km';
+      document.getElementById('fElev').textContent = m.elevacao || '0 m';
+      document.getElementById('fTempo').textContent = m.tempo || '0h';
+    }
+
+    function mudarLayout(modo) {
+      document.getElementById('flyer').classList.toggle('layout-right', modo === 'right');
+    }
+
+    function aplicarTransform() {
+      document.getElementById('fFoto').style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${scale})`;
+    }
+    function resetarFoto() { posX = 0; posY = 0; scale = 1; document.getElementById('zoomRange').value = 1; aplicarTransform(); }
+
+    document.getElementById('zoomRange').addEventListener('input', (e) => { scale = parseFloat(e.target.value); aplicarTransform(); });
+    const layer = document.getElementById('photoLayer');
+    layer.addEventListener('mousedown', e => { dragging = true; startX = e.clientX - posX; startY = e.clientY - posY; });
+    window.addEventListener('mousemove', e => { if (!dragging) return; posX = e.clientX - startX; posY = e.clientY - startY; aplicarTransform(); });
+    window.addEventListener('mouseup', () => dragging = false);
+    layer.addEventListener('touchstart', e => { const t = e.touches[0]; dragging = true; startX = t.clientX - posX; startY = t.clientY - posY; }, { passive: true });
+    layer.addEventListener('touchmove', e => { if (!dragging) return; e.preventDefault(); const t = e.touches[0]; posX = t.clientX - startX; posY = t.clientY - startY; aplicarTransform(); }, { passive: false });
+    window.addEventListener('touchend', () => dragging = false);
+
+    function baixarFlyer() {
+      html2canvas(document.getElementById('flyer'), { scale: 3, backgroundColor: '#0d1015', useCORS: true }).then(canvas => {
+        const a = document.createElement('a');
+        a.download = `desafio_giro_2026_${(atletaAtual.nome || 'atleta').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.png`;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      });
+    }
+  </script>
+</body>
+</html>
