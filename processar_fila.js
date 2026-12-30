@@ -110,10 +110,21 @@ async function coletarAtleta(context, linkRaw) {
 
     await sleepRandom(2500, 4500);
 
-    const athleteHref = await page.locator('a[href^="/athletes/"]').first().getAttribute('href').catch(() => null);
-    if (!athleteHref) {
-      return { erro: 'Atividade privada ou inacessível.', pararTudo: false };
-    }
+   const athleteHref = await page.evaluate(() => {
+  // Busca o link do atleta DENTRO da área principal da atividade (evita o menu do topo)
+  const seletores = [
+    'main a[href*="/athletes/"]',
+    '.heading a[href*="/athletes/"]',
+    '.details-container a[href*="/athletes/"]',
+    '.title a[href*="/athletes/"]',
+    '[data-testid="activity-heading"] a[href*="/athletes/"]'
+  ];
+  for (const sel of seletores) {
+    const el = document.querySelector(sel);
+    if (el && el.getAttribute('href')) return el.getAttribute('href');
+  }
+  return null;
+});
 
     const idMatch = athleteHref.match(/\/athletes\/(\d+)/);
     const idAtleta = idMatch ? idMatch[1] : null;
