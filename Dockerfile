@@ -6,5 +6,6 @@ COPY package.json ./
 RUN npm install --omit=dev
 
 COPY processar_fila.js ./
+COPY public ./public
 
 CMD ["npm", "start"]
