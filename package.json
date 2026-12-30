@@ -1,0 +1,12 @@
+{
+  "name": "strava-worker-desafio-giro",
+  "version": "1.0.0",
+  "description": "Worker em nuvem para coleta de resumo anual do Strava - Desafio Giro 2026",
+  "main": "processar_fila.js",
+  "scripts": {
+    "start": "node processar_fila.js"
+  },
+  "dependencies": {
+    "playwright": "1.48.2"
+  }
+}
