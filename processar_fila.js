@@ -208,7 +208,11 @@ async function coletarAtleta(context, linkRaw) {
             nome: nomeEsporte,
             atividades: qtdAtiv,
             distancia: dadosAno['Distância'] || dadosAno['Distance'] || '0 km',
-            elevacao: dadosAno['Elevação'] || dadosAno['Elevation'] || '0 m',
+            elevacao:
+  Object.entries(dadosAno).find(([k]) => /elev/i.test(k))?.[1] ||
+  dadosAno['Elevação'] ||
+  dadosAno['Elevation'] ||
+  '0 m',
             tempo: (dadosAno['Tempo'] || dadosAno['Time'] || '0h 00m').replace('min', 'm')
           });
         }
