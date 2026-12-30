@@ -324,6 +324,10 @@ const PORT = process.env.PORT || 3000;
 // Serve os arquivos da pasta public (index.html, cabecalho.png, rodape.png)
 app.use(express.static(path.join(__dirname, 'public')));
 
+app.get('/', (req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'index.html'));
+});
+
 // Proxy simples para evitar erro de CORS ao carregar a foto do Google Drive no flyer
 app.get('/foto-proxy', async (req, res) => {
   try {
