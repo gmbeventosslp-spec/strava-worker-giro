@@ -314,3 +314,34 @@ async function coletarAtleta(context, linkRaw) {
     }
   }
 })();
+// ================== SERVIDOR WEB (SITE DO ATLETA) ==================
+const express = require('express');
+const path = require('path');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Serve os arquivos da pasta public (index.html, cabecalho.png, rodape.png)
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Proxy simples para evitar erro de CORS ao carregar a foto do Google Drive no flyer
+app.get('/foto-proxy', async (req, res) => {
+  try {
+    const fileId = req.query.id;
+    if (!fileId) return res.status(400).send('ID não informado');
+    const url = `https://drive.google.com/uc?export=view&id=${encodeURIComponent(fileId)}`;
+    const resp = await fetch(url);
+    if (!resp.ok) return res.status(502).send('Erro ao buscar imagem');
+    const contentType = resp.headers.get('content-type') || 'image/jpeg';
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    const buffer = Buffer.from(await resp.arrayBuffer());
+    res.send(buffer);
+  } catch (err) {
+    res.status(500).send('Erro no proxy de imagem');
+  }
+});
+
+app.listen(PORT, () => {
+  console.log(`🌐 Site do atleta disponível na porta ${PORT}`);
+});
