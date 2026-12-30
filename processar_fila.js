@@ -1,10 +1,10 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 
-// ================== CONFIGURAÇÕES ==================
-const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxH9TMzrwoYVDjzn2-HtLzw8KUSjutlnxeRecEOOuvryLIzHKZHO4EW9Nz1Oqh8SKHluA/exec';
-const ADMIN_TOKEN = 'GIRO2026_ADMIN';
-const URL_PAGINA_ATLETA = 'https://legendary-kelpie-27532d.netlify.app';
+// ================== CONFIGURAÇÕES (podem ser sobrescritas por variáveis de ambiente) ==================
+const APPS_SCRIPT_URL = process.env.APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbxH9TMzrwoYVDjzn2-HtLzw8KUSjutlnxeRecEOOuvryLIzHKZHO4EW9Nz1Oqh8SKHluA/exec';
+const ADMIN_TOKEN = process.env.ADMIN_TOKEN || 'GIRO2026_ADMIN';
+const URL_PAGINA_ATLETA = process.env.URL_PAGINA_ATLETA || 'https://legendary-kelpie-27532d.netlify.app';
 
 // Intervalo entre verificações da fila quando não há pedidos (em ms)
 const INTERVALO_CHECK_MS = 20 * 1000;
@@ -60,6 +60,32 @@ function gerarLinkWhatsApp(telefone, nome) {
   return `https://wa.me/${num}?text=${msg}`;
 }
 
+function carregarCookiesStrava() {
+  let raw = null;
+  if (process.env.STRAVA_COOKIES_JSON && process.env.STRAVA_COOKIES_JSON.trim()) {
+    raw = process.env.STRAVA_COOKIES_JSON.trim();
+  } else if (fs.existsSync('./cookies_strava.json')) {
+    raw = fs.readFileSync('./cookies_strava.json', 'utf-8');
+  }
+
+  if (!raw) return null;
+
+  const cookies = JSON.parse(raw);
+  return cookies.map(c => ({
+    name: c.name,
+    value: c.value,
+    domain: c.domain || '.strava.com',
+    path: c.path || '/',
+    secure: c.secure !== false,
+    httpOnly: c.httpOnly === true,
+    sameSite:
+      c.sameSite === 'no_restriction' ? 'None'
+      : c.sameSite === 'lax' ? 'Lax'
+      : c.sameSite === 'strict' ? 'Strict'
+      : 'Lax'
+  }));
+}
+
 // ================== COLETA NO STRAVA ==================
 async function coletarAtleta(context, linkRaw) {
   const match = String(linkRaw || '').match(/https?:\/\/[^\s]+/);
@@ -72,21 +98,18 @@ async function coletarAtleta(context, linkRaw) {
   try {
     await page.goto(link, { waitUntil: 'domcontentloaded', timeout: 30000 });
 
-    // Aguarda redirecionamento do link curto strava.app.link
     if (link.includes('strava.app.link')) {
       await page.waitForURL(/strava\.com\/activities\/\d+/, { timeout: 15000 }).catch(() => {});
     }
 
-    // Trava de segurança: para tudo se pedir login ou captcha
     const urlAtual = page.url();
     const titulo = await page.title();
     if (urlAtual.includes('/login') || /just a moment|captcha|verify/i.test(titulo)) {
-      return { erro: 'Strava pediu login ou captcha.', pararTudo: true };
+      return { erro: 'Strava pediu login ou captcha. Atualize a variável STRAVA_COOKIES_JSON.', pararTudo: true };
     }
 
     await sleepRandom(2500, 4500);
 
-    // Captura o ID do atleta através da página da atividade
     const athleteHref = await page.locator('a[href^="/athletes/"]').first().getAttribute('href').catch(() => null);
     if (!athleteHref) {
       return { erro: 'Atividade privada ou inacessível.', pararTudo: false };
@@ -98,11 +121,9 @@ async function coletarAtleta(context, linkRaw) {
       return { erro: 'ID do atleta não encontrado na atividade.', pararTudo: false };
     }
 
-    // Acessa o perfil do atleta
     console.log(`   ↳ Abrindo perfil do atleta ID: ${idAtleta}`);
     await page.goto(`https://www.strava.com/athletes/${idAtleta}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
 
-    // Aguarda explicitamente a tabela lateral de comparação carregar
     await page.waitForSelector('.section.comparison', { timeout: 15000 }).catch(() => {});
     await sleepRandom(3000, 5000);
 
@@ -134,7 +155,6 @@ async function coletarAtleta(context, linkRaw) {
         const m = bloco.className.match(/sport-(\d+)/);
         const sId = m ? m[1] : String(index);
 
-        // Descobre o nome real do esporte pelos textos/atributos/aba
         let nomeEsporte =
           identificarNomeEsporte(bloco.querySelector('h2, h3, h4, caption, .sport-name')?.innerText) ||
           identificarNomeEsporte(table.querySelector('caption, thead')?.innerText) ||
@@ -151,7 +171,6 @@ async function coletarAtleta(context, linkRaw) {
           nomeEsporte = MAPA_FALLBACK[sId] || `Modalidade ${sId}`;
         }
 
-        // Lê especificamente o tbody do ano atual (ytd)
         const ytdBody =
           table.querySelector(`tbody#sport-${sId}-ytd`) ||
           table.querySelector('tbody[id$="-ytd"]');
@@ -201,36 +220,30 @@ async function coletarAtleta(context, linkRaw) {
 
 // ================== LOOP PRINCIPAL ==================
 (async () => {
-  console.log('🚀 Iniciando navegador com seu perfil do Strava...');
-  const context = await chromium.launchPersistentContext('./perfil-chrome-strava', {
-    headless: false,
-    channel: 'chrome',
-    viewport: { width: 1280, height: 800 }
+  console.log('☁️ Iniciando worker Strava em modo NUVEM (headless)...');
+
+  const browser = await chromium.launch({
+    headless: true,
+    args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage']
   });
 
-  // Carrega os cookies da sua sessão já logada no Chrome normal
-  if (fs.existsSync('./cookies_strava.json')) {
-    const cookies = JSON.parse(fs.readFileSync('./cookies_strava.json', 'utf-8'));
-    const cookiesPlaywright = cookies.map(c => ({
-      name: c.name,
-      value: c.value,
-      domain: c.domain || '.strava.com',
-      path: c.path || '/',
-      secure: c.secure !== false,
-      httpOnly: c.httpOnly === true,
-      sameSite: c.sameSite === 'no_restriction' ? 'None' : c.sameSite === 'lax' ? 'Lax' : c.sameSite === 'strict' ? 'Strict' : 'Lax'
-    }));
-    await context.addCookies(cookiesPlaywright);
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 800 },
+    userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36'
+  });
+
+  const cookies = carregarCookiesStrava();
+  if (cookies && cookies.length > 0) {
+    await context.addCookies(cookies);
     console.log('🍪 Cookies do Strava carregados com sucesso!');
   } else {
-    console.warn('⚠️ Arquivo cookies_strava.json não encontrado na pasta.');
+    console.warn('⚠️ Nenhum cookie encontrado em STRAVA_COOKIES_JSON ou cookies_strava.json.');
   }
 
-  // Envia heartbeat imediatamente e depois a cada 60 segundos
   await enviarHeartbeat();
   const hbTimer = setInterval(enviarHeartbeat, 60 * 1000);
 
-  console.log('✅ PC marcado como ONLINE na planilha.');
+  console.log('✅ Servidor marcado como ONLINE na planilha.');
   console.log('⏳ Monitorando a fila de pedidos pendentes...\n');
 
   let processadosNoLote = 0;
@@ -254,7 +267,7 @@ async function coletarAtleta(context, linkRaw) {
           console.error(`🚨 ALERTA DE SEGURANÇA: ${res.erro}`);
           await atualizarPedido(item.linha, 'PENDENTE', undefined, res.erro);
           clearInterval(hbTimer);
-          await context.close();
+          await browser.close();
           process.exit(1);
         }
 
@@ -273,7 +286,6 @@ async function coletarAtleta(context, linkRaw) {
           if (wa) console.log(`📲 Avisar no WhatsApp: ${wa}`);
         }
 
-        // Pausas aleatórias de segurança entre atletas
         if (processadosNoLote > 0 && processadosNoLote % 10 === 0) {
           console.log('⏳ Pausa maior de 2 minutos (proteção de lote)...');
           await sleepRandom(120000, 150000);
