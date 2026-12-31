@@ -126,12 +126,48 @@ async function enviarPedido() {
   }
 }
 
+function mostrarOverlay(ativo, titulo, subtitulo) {
+  const ov = document.getElementById('loadingOverlay');
+  if (!ov) return;
+  if (titulo) ov.querySelector('.loading-title').textContent = titulo;
+  if (subtitulo) ov.querySelector('.loading-sub').innerHTML = subtitulo;
+  ov.classList.toggle('hidden', !ativo);
+}
+
+function sairTrocarUsuario() {
+  if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; }
+  mostrarOverlay(false);
+  atletaAtual = { cpf: '', nome: '', nomeCurto: '', cidade: '', dados: null, fotoUrl: '' };
+  modIdx = 0;
+  layoutModo = 'base';
+  document.getElementById('inCpf').value = '';
+  document.getElementById('inLink').value = '';
+  document.getElementById('inFoto').value = '';
+  document.getElementById('inTrocarFoto').value = '';
+  document.getElementById('errCpf').textContent = '';
+  document.getElementById('errEnvio').textContent = '';
+  document.getElementById('fFoto').src = '';
+  posX = 0; posY = 0; scale = 1;
+  document.getElementById('zoomRange').value = 1;
+  aplicarTransform();
+  mostrarTela('stepCpf');
+}
+
 function abrirTelaStatus(pcOnline, status) {
   mostrarTela('stepStatus');
   const box = document.getElementById('msgStatus');
-  box.innerHTML = pcOnline
-    ? `⏳ <strong>Processando seu flyer...</strong><br>Aguarde alguns segundos, estamos buscando seus dados de 2026 no Strava.`
-    : `🕒 <strong>Pedido na fila (${status})</strong><br>Assim que estiver pronto, você será avisado no WhatsApp.`;
+
+  if (pcOnline) {
+    box.innerHTML = `⏳ <strong>Processando seu flyer...</strong><br>Aguarde alguns segundos, estamos buscando seus dados de 2026 no Strava.`;
+    mostrarOverlay(
+      true,
+      'Gerando seu flyer...',
+      'Estamos buscando seus dados de 2026 no Strava.<br>Por favor, aguarde sem fechar esta página.'
+    );
+  } else {
+    box.innerHTML = `🕒 <strong>Pedido na fila (${status})</strong><br>Assim que estiver pronto, você será avisado no WhatsApp.`;
+    mostrarOverlay(false);
+  }
 
   if (pollingTimer) clearInterval(pollingTimer);
   pollingTimer = setInterval(atualizarStatus, 8000);
@@ -144,12 +180,16 @@ async function atualizarStatus() {
     const data = await resp.json();
     if (data.ok && data.status === 'PRONTO' && data.dados) {
       clearInterval(pollingTimer); pollingTimer = null;
+      mostrarOverlay(false);
       atletaAtual.dados = data.dados;
       atletaAtual.fotoUrl = data.fotoUrl || atletaAtual.fotoUrl;
       abrirTelaFlyer();
     } else if (data.ok && data.status === 'ERRO') {
       clearInterval(pollingTimer); pollingTimer = null;
+      mostrarOverlay(false);
       document.getElementById('msgStatus').innerHTML = `⚠️ <strong>Erro:</strong> ${data.observacao || 'Não foi possível ler seu perfil.'}`;
+    } else if (data.ok && data.pcOnline === false) {
+      mostrarOverlay(false);
     }
   } catch (e) {}
 }
