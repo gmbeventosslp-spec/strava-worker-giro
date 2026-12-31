@@ -10,7 +10,7 @@
     body {
       background: #0d1015; color: #f8fafc;
       min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-      padding: 12px 10px 44px; gap: 12px;
+      padding: 10px 10px 32px; gap: 10px;
     }
     .topbar {
       width: 100%; max-width: 430px; text-align: center;
@@ -46,13 +46,13 @@
     .info-box.warn { border-color: #eab308; background: #26200b; color: #fde047; }
     .err { color: #f87171; font-size: 12px; text-align: center; }
 
-    /* Container da Tela 4: Flyer em cima + Controles na base */
+    /* Tela 4: Flyer em cima + Controles na base */
     .flyer-stage {
       width: 100%; max-width: 430px;
-      display: flex; flex-direction: column; gap: 12px; align-items: center;
+      display: flex; flex-direction: column; gap: 10px; align-items: center;
     }
 
-    /* Flyer exato 4:5 (1080x1350 na exportação) */
+    /* Flyer 4:5 */
     .flyer {
       width: 100%; max-width: 430px; aspect-ratio: 4 / 5;
       background: #0d1015; border-radius: 16px; overflow: hidden;
@@ -70,21 +70,21 @@
     }
     .overlay-grad {
       position: absolute; inset: 0; pointer-events: none; z-index: 2;
-      background: linear-gradient(180deg, rgba(13,16,21,0.58) 0%, rgba(13,16,21,0) 24%, rgba(13,16,21,0) 52%, rgba(13,16,21,0.92) 100%);
+      background: linear-gradient(180deg, rgba(13,16,21,0.5) 0%, rgba(13,16,21,0) 24%, rgba(13,16,21,0) 52%, rgba(13,16,21,0.85) 100%);
     }
     .flyer.layout-right .overlay-grad {
       background:
-        linear-gradient(180deg, rgba(13,16,21,0.58) 0%, rgba(13,16,21,0) 22%),
-        linear-gradient(180deg, rgba(13,16,21,0) 78%, rgba(13,16,21,0.9) 100%),
-        linear-gradient(90deg, rgba(13,16,21,0) 35%, rgba(13,16,21,0.94) 100%);
+        linear-gradient(180deg, rgba(13,16,21,0.5) 0%, rgba(13,16,21,0) 22%),
+        linear-gradient(180deg, rgba(13,16,21,0) 78%, rgba(13,16,21,0.85) 100%),
+        linear-gradient(90deg, rgba(13,16,21,0) 35%, rgba(13,16,21,0.92) 100%);
     }
 
-    /* Cabeçalho e Rodapé fixos com degradê transparente */
+    /* Cabeçalho e Rodapé */
     .header-fixed { position: absolute; top: 0; left: 0; right: 0; z-index: 4; pointer-events: none; }
     .header-fixed img { width: 100%; height: auto; display: block; }
     .header-fallback {
       width: 100%; padding: 14px 16px 26px; text-align: center;
-      background: linear-gradient(180deg, rgba(13,16,21,0.96) 0%, rgba(13,16,21,0.55) 60%, rgba(13,16,21,0) 100%);
+      background: linear-gradient(180deg, rgba(13,16,21,0.96) 0%, rgba(13,16,21,0) 100%);
       font-weight: 900; font-size: 14px; letter-spacing: 1.4px; color: #fff; text-transform: uppercase;
     }
     .header-fallback span { color: #fc4c02; }
@@ -93,41 +93,41 @@
     .footer-fixed img { width: 100%; height: auto; display: block; }
     .footer-fallback {
       width: 100%; padding: 20px 16px 10px; text-align: center;
-      background: linear-gradient(0deg, rgba(13,16,21,0.96) 0%, rgba(13,16,21,0.55) 60%, rgba(13,16,21,0) 100%);
+      background: linear-gradient(0deg, rgba(13,16,21,0.96) 0%, rgba(13,16,21,0) 100%);
       font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; color: #cbd5e1; text-transform: uppercase;
     }
 
-    /* Painel de estatísticas */
+    /* Estatísticas */
     .stats-panel {
       position: absolute; z-index: 5; pointer-events: none;
-      display: flex; flex-direction: column; gap: 7px; left: 14px; right: 14px; bottom: 42px;
+      display: flex; flex-direction: column; gap: 7px; left: 14px; right: 14px; bottom: 38px;
     }
-    .athlete-tag { font-size: 9.5px; color: #fc4c02; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
-    .athlete-name { font-size: 20px; font-weight: 900; text-transform: uppercase; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
-    .athlete-city { font-size: 11px; color: #cbd5e1; font-weight: 600; }
+    .athlete-tag { font-size: 9px; color: #fc4c02; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
+    .athlete-name { font-size: 19px; font-weight: 900; text-transform: uppercase; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
+    .athlete-city { font-size: 10.5px; color: #cbd5e1; font-weight: 600; }
     .mod-card {
       background: rgba(15,20,28,0.84); border: 1px solid rgba(255,255,255,0.14);
-      border-left: 3px solid #fc4c02; border-radius: 10px; padding: 8px 10px; backdrop-filter: blur(4px);
+      border-left: 3px solid #fc4c02; border-radius: 10px; padding: 7px 9px; backdrop-filter: blur(4px);
     }
     .mod-card.run { border-left-color: #38bdf8; }
-    .mod-card-head { font-size: 10px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #fc4c02; margin-bottom: 4px; }
+    .mod-card-head { font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #fc4c02; margin-bottom: 3px; }
     .mod-card.run .mod-card-head { color: #38bdf8; }
     .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
     .stat-item { text-align: center; }
-    .stat-lbl { font-size: 8.5px; color: #cbd5e1; text-transform: uppercase; font-weight: 700; opacity: 0.9; }
-    .stat-val { font-size: 15px; font-weight: 900; color: #fff; margin-top: 1px; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
+    .stat-lbl { font-size: 8px; color: #cbd5e1; text-transform: uppercase; font-weight: 700; opacity: 0.9; }
+    .stat-val { font-size: 14px; font-weight: 900; color: #fff; margin-top: 1px; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
 
-    .flyer.layout-right .stats-panel { left: auto; right: 12px; bottom: 44px; width: 158px; text-align: right; }
+    .flyer.layout-right .stats-panel { left: auto; right: 12px; bottom: 40px; width: 156px; text-align: right; }
     .flyer.layout-right .athlete-name { font-size: 16px; }
     .flyer.layout-right .mod-card { border-left: 1px solid rgba(255,255,255,0.14); border-right: 3px solid #fc4c02; }
     .flyer.layout-right .mod-card.run { border-right-color: #38bdf8; }
     .flyer.layout-right .stats-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
     .flyer.layout-right .stat-item { text-align: right; }
 
-    /* Controles na base */
+    /* Controles inferiores */
     .controls-bottom {
       width: 100%; background: #171c24; border: 1px solid #2b323d;
-      border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
+      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
     }
     .zoom-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbd5e1; }
     .zoom-row input[type="range"] { flex: 1; accent-color: #fc4c02; }
@@ -171,7 +171,7 @@
     <button class="btn outline" onclick="sairTrocarUsuario()">Sair / Trocar de usuário</button>
   </div>
 
-  <!-- TELA 4: FLYER EM DESTAQUE + CONTROLES NA BASE -->
+  <!-- TELA 4: FLYER + CONTROLES NA BASE -->
   <div class="flyer-stage hidden" id="stepFlyer">
 
     <div class="flyer" id="flyer">
@@ -208,7 +208,7 @@
       </div>
     </div>
 
-    <!-- CONTROLES POSICIONADOS NA BASE -->
+    <!-- CONTROLES NA BASE -->
     <div class="controls-bottom">
       <div class="info-box ok" id="helloFlyer"></div>
 
@@ -409,7 +409,7 @@
       renderFlyerStats();
     }
 
-    // Trocar foto direto na tela do flyer
+    // Trocar foto direto no flyer
     document.getElementById('inTrocarFoto').addEventListener('change', (e) => {
       const file = e.target.files[0];
       if (!file) return;
@@ -444,7 +444,6 @@
       document.getElementById('btnBase').className = modo === 'base' ? 'btn active' : 'btn sec';
     }
 
-    // Calcula automaticamente o zoom "cover" para preencher 100% da área 1080x1350
     function preencherTela() {
       const fFoto = document.getElementById('fFoto');
       const layer = document.getElementById('photoLayer');
