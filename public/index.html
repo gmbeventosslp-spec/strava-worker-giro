@@ -5,133 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Desafio Giro - MEU ANO EM MOVIMENTO - 2026</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-  <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-    body {
-      background: #0d1015; color: #f8fafc;
-      min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-      padding: 10px 10px 32px; gap: 10px;
-    }
-    .topbar {
-      width: 100%; max-width: 430px; text-align: center;
-      font-size: 13px; font-weight: 800; letter-spacing: 0.5px; color: #fc4c02;
-    }
-    .card {
-      width: 100%; max-width: 430px; background: #171c24;
-      border: 1px solid #2b323d; border-radius: 14px; padding: 16px;
-      display: flex; flex-direction: column; gap: 12px;
-    }
-    .hidden { display: none !important; }
-    label { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px; }
-    input, textarea, select {
-      width: 100%; background: #0d1015; border: 1px solid #394354;
-      border-radius: 8px; color: #fff; padding: 11px; font-size: 14px;
-    }
-    textarea { height: 74px; resize: none; }
-    .btn {
-      background: #fc4c02; color: #fff; border: none; border-radius: 8px;
-      padding: 11px 12px; font-weight: 800; font-size: 13px; cursor: pointer;
-      text-align: center; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-    }
-    .btn.sec { background: #2b3442; color: #f8fafc; }
-    .btn.active { background: #fc4c02; outline: 2px solid rgba(255,255,255,0.28); }
-    .btn.outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; font-size: 12px; padding: 9px; }
-    .btn-row { display: flex; gap: 8px; }
-    .btn-row > * { flex: 1; }
-    .info-box {
-      background: #11161d; border: 1px solid #2b3442; border-radius: 10px;
-      padding: 10px 12px; font-size: 12.5px; line-height: 1.45; color: #cbd5e1; text-align: center;
-    }
-    .info-box.ok { border-color: #22c55e; background: #0f2417; color: #86efac; }
-    .info-box.warn { border-color: #eab308; background: #26200b; color: #fde047; }
-    .err { color: #f87171; font-size: 12px; text-align: center; }
-
-    /* Tela 4: Flyer em cima + Controles na base */
-    .flyer-stage {
-      width: 100%; max-width: 430px;
-      display: flex; flex-direction: column; gap: 10px; align-items: center;
-    }
-
-    /* Flyer 4:5 */
-    .flyer {
-      width: 100%; max-width: 430px; aspect-ratio: 4 / 5;
-      background: #0d1015; border-radius: 16px; overflow: hidden;
-      position: relative; border: 1px solid #2b323d;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.75);
-      touch-action: none; user-select: none;
-    }
-    .photo-layer { position: absolute; inset: 0; background: #1e293b; overflow: hidden; cursor: grab; z-index: 1; }
-    .photo-layer:active { cursor: grabbing; }
-    #fFoto {
-      position: absolute; top: 50%; left: 50%;
-      max-width: none; max-height: none;
-      transform: translate(-50%, -50%) scale(1);
-      transform-origin: center center; pointer-events: none;
-    }
-    .overlay-grad {
-      position: absolute; inset: 0; pointer-events: none; z-index: 2;
-      background: linear-gradient(180deg, rgba(13,16,21,0.5) 0%, rgba(13,16,21,0) 24%, rgba(13,16,21,0) 52%, rgba(13,16,21,0.85) 100%);
-    }
-    .flyer.layout-right .overlay-grad {
-      background:
-        linear-gradient(180deg, rgba(13,16,21,0.5) 0%, rgba(13,16,21,0) 22%),
-        linear-gradient(180deg, rgba(13,16,21,0) 78%, rgba(13,16,21,0.85) 100%),
-        linear-gradient(90deg, rgba(13,16,21,0) 35%, rgba(13,16,21,0.92) 100%);
-    }
-
-    /* Cabeçalho e Rodapé */
-    .header-fixed { position: absolute; top: 0; left: 0; right: 0; z-index: 4; pointer-events: none; }
-    .header-fixed img { width: 100%; height: auto; display: block; }
-    .header-fallback {
-      width: 100%; padding: 14px 16px 26px; text-align: center;
-      background: linear-gradient(180deg, rgba(13,16,21,0.96) 0%, rgba(13,16,21,0) 100%);
-      font-weight: 900; font-size: 14px; letter-spacing: 1.4px; color: #fff; text-transform: uppercase;
-    }
-    .header-fallback span { color: #fc4c02; }
-
-    .footer-fixed { position: absolute; bottom: 0; left: 0; right: 0; z-index: 4; pointer-events: none; }
-    .footer-fixed img { width: 100%; height: auto; display: block; }
-    .footer-fallback {
-      width: 100%; padding: 20px 16px 10px; text-align: center;
-      background: linear-gradient(0deg, rgba(13,16,21,0.96) 0%, rgba(13,16,21,0) 100%);
-      font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; color: #cbd5e1; text-transform: uppercase;
-    }
-
-    /* Estatísticas */
-    .stats-panel {
-      position: absolute; z-index: 5; pointer-events: none;
-      display: flex; flex-direction: column; gap: 7px; left: 14px; right: 14px; bottom: 38px;
-    }
-    .athlete-tag { font-size: 9px; color: #fc4c02; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
-    .athlete-name { font-size: 19px; font-weight: 900; text-transform: uppercase; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
-    .athlete-city { font-size: 10.5px; color: #cbd5e1; font-weight: 600; }
-    .mod-card {
-      background: rgba(15,20,28,0.84); border: 1px solid rgba(255,255,255,0.14);
-      border-left: 3px solid #fc4c02; border-radius: 10px; padding: 7px 9px; backdrop-filter: blur(4px);
-    }
-    .mod-card.run { border-left-color: #38bdf8; }
-    .mod-card-head { font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #fc4c02; margin-bottom: 3px; }
-    .mod-card.run .mod-card-head { color: #38bdf8; }
-    .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-    .stat-item { text-align: center; }
-    .stat-lbl { font-size: 8px; color: #cbd5e1; text-transform: uppercase; font-weight: 700; opacity: 0.9; }
-    .stat-val { font-size: 14px; font-weight: 900; color: #fff; margin-top: 1px; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
-
-    .flyer.layout-right .stats-panel { left: auto; right: 12px; bottom: 40px; width: 156px; text-align: right; }
-    .flyer.layout-right .athlete-name { font-size: 16px; }
-    .flyer.layout-right .mod-card { border-left: 1px solid rgba(255,255,255,0.14); border-right: 3px solid #fc4c02; }
-    .flyer.layout-right .mod-card.run { border-right-color: #38bdf8; }
-    .flyer.layout-right .stats-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
-    .flyer.layout-right .stat-item { text-align: right; }
-
-    /* Controles inferiores */
-    .controls-bottom {
-      width: 100%; background: #171c24; border: 1px solid #2b323d;
-      border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
-    }
-    .zoom-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbd5e1; }
-    .zoom-row input[type="range"] { flex: 1; accent-color: #fc4c02; }
-  </style>
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
@@ -139,7 +13,7 @@
 
   <!-- TELA 1: CPF -->
   <div class="card" id="stepCpf">
-    <p style="font-size:13px; color:#cbd5e1; text-align:center;">Digite seu CPF para acessar seu resumo anual de 2026.</p>
+    <p class="subtitle">Digite seu CPF para acessar seu resumo anual de 2026.</p>
     <div>
       <label>CPF do participante</label>
       <input type="text" id="inCpf" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" />
@@ -208,18 +82,19 @@
       </div>
     </div>
 
-    <!-- CONTROLES NA BASE -->
+    <!-- CONTROLES COMPACTOS NA BASE -->
     <div class="controls-bottom">
-      <div class="info-box ok" id="helloFlyer"></div>
 
-      <div>
-        <label>Escolha a modalidade</label>
-        <select id="selModalidade" onchange="renderFlyerStats()"></select>
-      </div>
-
-      <div class="btn-row">
-        <button class="btn active" id="btnBase" onclick="mudarLayout('base')">Dados na Base</button>
-        <button class="btn sec" id="btnRight" onclick="mudarLayout('right')">Dados à Direita</button>
+      <!-- Modalidade | Dados na mesma linha -->
+      <div class="toggles-row">
+        <button class="btn toggle-btn" id="btnToggleMod" onclick="alternarModalidade()">
+          <span class="t-lbl">Modalidade</span>
+          <strong id="txtModAtual">Pedalada</strong>
+        </button>
+        <button class="btn toggle-btn sec" id="btnToggleLayout" onclick="alternarLayout()">
+          <span class="t-lbl">Dados</span>
+          <strong id="txtLayoutAtual">Na Base</strong>
+        </button>
       </div>
 
       <div class="btn-row">
@@ -233,7 +108,7 @@
       <div class="zoom-row">
         <span>Zoom:</span>
         <input type="range" id="zoomRange" min="0.4" max="3" step="0.05" value="1" />
-        <button class="btn sec" style="width:auto; padding:6px 10px; font-size:11px;" onclick="preencherTela()">Centralizar</button>
+        <button class="btn sec btn-mini" onclick="preencherTela()">Centralizar</button>
       </div>
 
       <button class="btn" onclick="baixarFlyer()">⬇ Baixar Flyer (1080×1350 PNG)</button>
@@ -242,253 +117,6 @@
 
   </div>
 
-  <script>
-    const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxH9TMzrwoYVDjzn2-HtLzw8KUSjutlnxeRecEOOuvryLIzHKZHO4EW9Nz1Oqh8SKHluA/exec';
-
-    let atletaAtual = { cpf: '', nome: '', cidade: '', dados: null, fotoUrl: '' };
-    let pollingTimer = null;
-    let posX = 0, posY = 0, scale = 1, dragging = false, startX = 0, startY = 0;
-
-    // Máscara de CPF
-    document.getElementById('inCpf').addEventListener('input', (e) => {
-      let v = e.target.value.replace(/\D/g, '').slice(0, 11);
-      v = v.replace(/(\d{3})(\d)/, '$1.$2');
-      v = v.replace(/(\d{3})(\d)/, '$1.$2');
-      v = v.replace(/(\d{3})(\d{1,2})$/, '$1-$2');
-      e.target.value = v;
-    });
-
-    function mostrarTela(id) {
-      ['stepCpf', 'stepEnvio', 'stepStatus', 'stepFlyer'].forEach(t => {
-        document.getElementById(t).classList.toggle('hidden', t !== id);
-      });
-    }
-
-    function sairTrocarUsuario() {
-      if (pollingTimer) { clearInterval(pollingTimer); pollingTimer = null; }
-      atletaAtual = { cpf: '', nome: '', cidade: '', dados: null, fotoUrl: '' };
-      document.getElementById('inCpf').value = '';
-      document.getElementById('inLink').value = '';
-      document.getElementById('inFoto').value = '';
-      document.getElementById('inTrocarFoto').value = '';
-      document.getElementById('errCpf').textContent = '';
-      document.getElementById('errEnvio').textContent = '';
-      document.getElementById('fFoto').src = '';
-      posX = 0; posY = 0; scale = 1;
-      document.getElementById('zoomRange').value = 1;
-      aplicarTransform();
-      mostrarTela('stepCpf');
-    }
-
-    async function validarCpf() {
-      const cpf = document.getElementById('inCpf').value.replace(/\D/g, '');
-      const err = document.getElementById('errCpf');
-      err.textContent = '';
-      if (cpf.length !== 11) { err.textContent = 'Digite os 11 números do CPF.'; return; }
-
-      const btn = document.getElementById('btnValidar');
-      btn.disabled = true; btn.textContent = 'Verificando...';
-
-      try {
-        const resp = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'validate_cpf', cpf })
-        });
-        const data = await resp.json();
-        if (!data.ok) { err.textContent = data.erro || 'CPF não encontrado.'; return; }
-
-        atletaAtual = { cpf, nome: data.nome, cidade: data.cidade, dados: data.pedido?.dados || null, fotoUrl: data.pedido?.fotoUrl || '' };
-
-        if (data.pedido && data.pedido.status === 'PRONTO' && data.pedido.dados) {
-          abrirTelaFlyer();
-        } else if (data.pedido && (data.pedido.status === 'PENDENTE' || data.pedido.status === 'PROCESSANDO')) {
-          abrirTelaStatus(data.pcOnline, data.pedido.status);
-        } else {
-          document.getElementById('boasVindas').innerHTML = `Olá, <strong>${data.nome}</strong> (${data.cidade})!`;
-          mostrarTela('stepEnvio');
-        }
-      } catch (e) {
-        err.textContent = 'Erro ao conectar. Tente novamente.';
-      } finally {
-        btn.disabled = false; btn.textContent = 'Acessar';
-      }
-    }
-
-    async function enviarPedido() {
-      const linkStrava = document.getElementById('inLink').value.trim();
-      const file = document.getElementById('inFoto').files[0];
-      const err = document.getElementById('errEnvio');
-      err.textContent = '';
-      if (!linkStrava) { err.textContent = 'Cole o link da sua atividade do Strava.'; return; }
-
-      const btn = document.getElementById('btnEnviarPedido');
-      btn.disabled = true; btn.textContent = 'Enviando...';
-
-      let fotoBase64 = '', fotoMime = '';
-      if (file) {
-        const dataUrl = await new Promise(res => {
-          const r = new FileReader();
-          r.onload = () => res(r.result);
-          r.readAsDataURL(file);
-        });
-        const parts = dataUrl.split(',');
-        fotoMime = file.type || 'image/jpeg';
-        fotoBase64 = parts[1] || '';
-      }
-
-      try {
-        const resp = await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'submit_order', cpf: atletaAtual.cpf, linkStrava, fotoBase64, fotoMime })
-        });
-        const data = await resp.json();
-        if (!data.ok) { err.textContent = data.erro || 'Erro ao enviar.'; return; }
-        atletaAtual.fotoUrl = data.fotoUrl || '';
-        abrirTelaStatus(data.pcOnline, 'PENDENTE');
-      } catch (e) {
-        err.textContent = 'Erro ao enviar pedido.';
-      } finally {
-        btn.disabled = false; btn.textContent = 'Gerar Meu Flyer';
-      }
-    }
-
-    function abrirTelaStatus(pcOnline, status) {
-      mostrarTela('stepStatus');
-      const box = document.getElementById('msgStatus');
-      box.innerHTML = pcOnline
-        ? `⏳ <strong>Processando seu flyer...</strong><br>Aguarde alguns segundos, estamos buscando seus dados de 2026 no Strava.`
-        : `🕒 <strong>Pedido na fila (${status})</strong><br>Assim que estiver pronto, você será avisado no WhatsApp.`;
-
-      if (pollingTimer) clearInterval(pollingTimer);
-      pollingTimer = setInterval(atualizarStatus, 8000);
-    }
-
-    async function atualizarStatus() {
-      if (!atletaAtual.cpf) return;
-      try {
-        const resp = await fetch(`${APPS_SCRIPT_URL}?action=check_status&cpf=${encodeURIComponent(atletaAtual.cpf)}`);
-        const data = await resp.json();
-        if (data.ok && data.status === 'PRONTO' && data.dados) {
-          clearInterval(pollingTimer); pollingTimer = null;
-          atletaAtual.dados = data.dados;
-          atletaAtual.fotoUrl = data.fotoUrl || atletaAtual.fotoUrl;
-          abrirTelaFlyer();
-        } else if (data.ok && data.status === 'ERRO') {
-          clearInterval(pollingTimer); pollingTimer = null;
-          document.getElementById('msgStatus').innerHTML = `⚠️ <strong>Erro:</strong> ${data.observacao || 'Não foi possível ler seu perfil.'}`;
-        }
-      } catch (e) {}
-    }
-
-    function extrairIdDrive(url) {
-      const m = String(url || '').match(/[?&]id=([^&]+)/);
-      return m ? m[1] : null;
-    }
-
-    function abrirTelaFlyer() {
-      mostrarTela('stepFlyer');
-      document.getElementById('helloFlyer').innerHTML = `🎉 Flyer pronto para <strong>${atletaAtual.nome}</strong>! Arraste a foto para enquadrar.`;
-      document.getElementById('fNome').textContent = atletaAtual.nome;
-      document.getElementById('fCidade').textContent = atletaAtual.cidade;
-
-      const fFoto = document.getElementById('fFoto');
-      fFoto.onload = () => preencherTela();
-      const driveId = extrairIdDrive(atletaAtual.fotoUrl);
-      fFoto.src = driveId ? `/foto-proxy?id=${encodeURIComponent(driveId)}` : atletaAtual.fotoUrl;
-
-      const sel = document.getElementById('selModalidade');
-      sel.innerHTML = '';
-      (atletaAtual.dados?.modalidades || []).forEach((m, i) => {
-        const opt = document.createElement('option');
-        opt.value = i;
-        opt.textContent = `${m.nome} (${m.atividades} ativ. • ${m.distancia})`;
-        sel.appendChild(opt);
-      });
-      renderFlyerStats();
-    }
-
-    // Trocar foto direto no flyer
-    document.getElementById('inTrocarFoto').addEventListener('change', (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const fFoto = document.getElementById('fFoto');
-        fFoto.onload = () => preencherTela();
-        fFoto.src = ev.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-
-    function renderFlyerStats() {
-      const mods = atletaAtual.dados?.modalidades || [];
-      const idx = parseInt(document.getElementById('selModalidade').value, 10) || 0;
-      const m = mods[idx];
-      if (!m) return;
-
-      const isRun = m.nome.toLowerCase().includes('corrida');
-      document.getElementById('fModCard').classList.toggle('run', isRun);
-      document.getElementById('fModNome').textContent = m.nome;
-      document.getElementById('fAtiv').textContent = m.atividades || '0';
-      document.getElementById('fDist').textContent = m.distancia || '0 km';
-      document.getElementById('fElev').textContent = m.elevacao || '0 m';
-      document.getElementById('fTempo').textContent = m.tempo || '0h';
-    }
-
-    function mudarLayout(modo) {
-      const flyer = document.getElementById('flyer');
-      flyer.classList.toggle('layout-right', modo === 'right');
-      document.getElementById('btnRight').className = modo === 'right' ? 'btn active' : 'btn sec';
-      document.getElementById('btnBase').className = modo === 'base' ? 'btn active' : 'btn sec';
-    }
-
-    function preencherTela() {
-      const fFoto = document.getElementById('fFoto');
-      const layer = document.getElementById('photoLayer');
-      if (!fFoto.naturalWidth || !fFoto.naturalHeight) return;
-
-      const lw = layer.clientWidth || 430;
-      const lh = layer.clientHeight || 537.5;
-      const imgRatio = fFoto.naturalWidth / fFoto.naturalHeight;
-      const boxRatio = lw / lh;
-
-      if (imgRatio > boxRatio) {
-        fFoto.style.height = lh + 'px';
-        fFoto.style.width = (lh * imgRatio) + 'px';
-      } else {
-        fFoto.style.width = lw + 'px';
-        fFoto.style.height = (lw / imgRatio) + 'px';
-      }
-      posX = 0; posY = 0; scale = 1;
-      document.getElementById('zoomRange').value = 1;
-      aplicarTransform();
-    }
-
-    function aplicarTransform() {
-      document.getElementById('fFoto').style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${scale})`;
-    }
-
-    document.getElementById('zoomRange').addEventListener('input', (e) => { scale = parseFloat(e.target.value); aplicarTransform(); });
-    const layer = document.getElementById('photoLayer');
-    layer.addEventListener('mousedown', e => { dragging = true; startX = e.clientX - posX; startY = e.clientY - posY; });
-    window.addEventListener('mousemove', e => { if (!dragging) return; posX = e.clientX - startX; posY = e.clientY - startY; aplicarTransform(); });
-    window.addEventListener('mouseup', () => dragging = false);
-    layer.addEventListener('touchstart', e => { const t = e.touches[0]; dragging = true; startX = t.clientX - posX; startY = t.clientY - posY; }, { passive: true });
-    layer.addEventListener('touchmove', e => { if (!dragging) return; e.preventDefault(); const t = e.touches[0]; posX = t.clientX - startX; posY = t.clientY - startY; aplicarTransform(); }, { passive: false });
-    window.addEventListener('touchend', () => dragging = false);
-
-    function baixarFlyer() {
-      const flyer = document.getElementById('flyer');
-      const escalaExata = 1080 / flyer.clientWidth;
-      html2canvas(flyer, { scale: escalaExata, backgroundColor: '#0d1015', useCORS: true }).then(canvas => {
-        const a = document.createElement('a');
-        a.download = `desafio_giro_2026_${(atletaAtual.nome || 'atleta').toLowerCase().replace(/[^a-z0-9]+/g, '_')}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-      });
-    }
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
