@@ -192,11 +192,13 @@ function renderFlyerStats() {
   btnMod.style.opacity = mods.length <= 1 ? '0.65' : '1';
 
   const isRun = /corrid|caminh/i.test(m.nome);
+  btnMod.classList.toggle('mod-walk', isRun);
+  btnMod.classList.toggle('mod-pedal', !isRun);
+
   document.getElementById('fModCard').classList.toggle('run', isRun);
   document.getElementById('fModNome').textContent = m.nome;
   document.getElementById('fAtiv').textContent = m.atividades || '0';
   document.getElementById('fDist').textContent = m.distancia || '0 km';
-  document.getElementById('fElev').textContent = m.elevacao || '0 m';
   document.getElementById('fTempo').textContent = m.tempo || '0h';
 }
 
