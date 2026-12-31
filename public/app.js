@@ -309,3 +309,15 @@ function baixarFlyer() {
     a.click();
   });
 }
+function formatarDistanciaBR(valor) {
+  let s = String(valor || '0 km').trim();
+  // Padrão americano: 1,003.2 km -> 1.003,2 km
+  if (/,\d{3}\./.test(s)) {
+    s = s.replace(/,/g, '#').replace(/\./g, ',').replace(/#/g, '.');
+  } else if (/,\d{3}\b/.test(s)) {
+    s = s.replace(/,/g, '.');
+  } else {
+    s = s.replace(/(\d)\.(\d{1,2})\b/, '$1,$2');
+  }
+  return s;
+}
