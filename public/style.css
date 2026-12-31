@@ -1,127 +1,77 @@
-* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Arial, sans-serif; }
-body {
-  background: #0d1015; color: #f8fafc;
-  min-height: 100vh; display: flex; flex-direction: column; align-items: center;
-  padding: 10px 10px 32px; gap: 10px;
+/* Cabeçalho puxado para o topo sem espaço vazio */
+.header-fixed {
+  position: absolute;
+  top: -12px;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
 }
-.topbar {
-  width: 100%; max-width: 430px; text-align: center;
-  font-size: 13px; font-weight: 800; letter-spacing: 0.5px; color: #fc4c02;
+.header-fixed img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-position: top;
 }
-.subtitle { font-size: 13px; color: #cbd5e1; text-align: center; }
-.card {
-  width: 100%; max-width: 430px; background: #171c24;
-  border: 1px solid #2b323d; border-radius: 14px; padding: 16px;
-  display: flex; flex-direction: column; gap: 12px;
-}
-.hidden { display: none !important; }
-label { font-size: 11px; color: #94a3b8; text-transform: uppercase; font-weight: 700; display: block; margin-bottom: 4px; }
-input, textarea {
-  width: 100%; background: #0d1015; border: 1px solid #394354;
-  border-radius: 8px; color: #fff; padding: 11px; font-size: 14px;
-}
-textarea { height: 74px; resize: none; }
-.btn {
-  background: #fc4c02; color: #fff; border: none; border-radius: 8px;
-  padding: 11px 12px; font-weight: 800; font-size: 13px; cursor: pointer;
-  text-align: center; width: 100%; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-}
-.btn.sec { background: #2b3442; color: #f8fafc; }
-.btn.outline { background: transparent; border: 1px solid #475569; color: #cbd5e1; font-size: 12px; padding: 9px; }
-.btn-mini { width: auto; padding: 6px 10px; font-size: 11px; }
-.btn-row { display: flex; gap: 8px; }
-.btn-row > * { flex: 1; }
 
-.toggles-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.toggle-btn {
-  flex-direction: column; gap: 2px; padding: 9px 10px;
-  border: 1px solid rgba(255,255,255,0.12);
+/* Rodapé fixo na base */
+.footer-fixed {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 4;
+  pointer-events: none;
 }
-.toggle-btn .t-lbl { font-size: 9px; text-transform: uppercase; opacity: 0.85; letter-spacing: 0.8px; font-weight: 700; }
-.toggle-btn strong { font-size: 13px; font-weight: 900; }
+.footer-fixed img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
 
-.info-box {
-  background: #11161d; border: 1px solid #2b3442; border-radius: 10px;
-  padding: 10px 12px; font-size: 12.5px; line-height: 1.45; color: #cbd5e1; text-align: center;
-}
-.info-box.ok { border-color: #22c55e; background: #0f2417; color: #86efac; }
-.info-box.warn { border-color: #eab308; background: #26200b; color: #fde047; }
-.err { color: #f87171; font-size: 12px; text-align: center; }
-
-.flyer-stage {
-  width: 100%; max-width: 430px;
-  display: flex; flex-direction: column; gap: 10px; align-items: center;
-}
-.flyer {
-  width: 100%; max-width: 430px; aspect-ratio: 4 / 5;
-  background: #0d1015; border-radius: 16px; overflow: hidden;
-  position: relative; border: 1px solid #2b323d;
-  box-shadow: 0 20px 50px rgba(0,0,0,0.75);
-  touch-action: none; user-select: none;
-}
-.photo-layer { position: absolute; inset: 0; background: #1e293b; overflow: hidden; cursor: grab; z-index: 1; }
-.photo-layer:active { cursor: grabbing; }
-#fFoto {
-  position: absolute; top: 50%; left: 50%;
-  max-width: none; max-height: none;
-  transform: translate(-50%, -50%) scale(1);
-  transform-origin: center center; pointer-events: none;
-}
-.overlay-grad {
-  position: absolute; inset: 0; pointer-events: none; z-index: 2;
-  background: linear-gradient(180deg, rgba(13,16,21,0.5) 0%, rgba(13,16,21,0) 24%, rgba(13,16,21,0) 52%, rgba(13,16,21,0.85) 100%);
-}
-.flyer.layout-right .overlay-grad {
-  background:
-    linear-gradient(180deg, rgba(13,16,21,0.5) 0%, rgba(13,16,21,0) 22%),
-    linear-gradient(180deg, rgba(13,16,21,0) 78%, rgba(13,16,21,0.85) 100%),
-    linear-gradient(90deg, rgba(13,16,21,0) 35%, rgba(13,16,21,0.92) 100%);
-}
-.header-fixed { position: absolute; top: 0; left: 0; right: 0; z-index: 4; pointer-events: none; }
-.header-fixed img { width: 100%; height: auto; display: block; }
-.header-fallback {
-  width: 100%; padding: 14px 16px 26px; text-align: center;
-  background: linear-gradient(180deg, rgba(13,16,21,0.96) 0%, rgba(13,16,21,0) 100%);
-  font-weight: 900; font-size: 14px; letter-spacing: 1.4px; color: #fff; text-transform: uppercase;
-}
-.header-fallback span { color: #fc4c02; }
-
-.footer-fixed { position: absolute; bottom: 0; left: 0; right: 0; z-index: 4; pointer-events: none; }
-.footer-fixed img { width: 100%; height: auto; display: block; }
-.footer-fallback {
-  width: 100%; padding: 20px 16px 10px; text-align: center;
-  background: linear-gradient(0deg, rgba(13,16,21,0.96) 0%, rgba(13,16,21,0) 100%);
-  font-size: 9.5px; font-weight: 700; letter-spacing: 1.4px; color: #cbd5e1; text-transform: uppercase;
-}
+/* Painel de estatísticas elevado para não cobrir a logo do rodapé */
 .stats-panel {
-  position: absolute; z-index: 5; pointer-events: none;
-  display: flex; flex-direction: column; gap: 7px; left: 14px; right: 14px; bottom: 38px;
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  left: 14px;
+  right: 14px;
+  bottom: 66px;
 }
-.athlete-tag { font-size: 9px; color: #fc4c02; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; }
-.athlete-name { font-size: 20px; font-weight: 900; text-transform: uppercase; line-height: 1.05; text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
-.athlete-city { font-size: 10.5px; color: #cbd5e1; font-weight: 600; }
+
+/* Card da atividade com borda dourada e leve brilho */
 .mod-card {
-  background: rgba(15,20,28,0.84); border: 1px solid rgba(255,255,255,0.14);
-  border-left: 3px solid #fc4c02; border-radius: 10px; padding: 7px 9px; backdrop-filter: blur(4px);
+  background: rgba(12, 16, 23, 0.88);
+  border: 1.5px solid rgba(245, 197, 24, 0.82);
+  border-left: 4px solid #fc4c02;
+  border-radius: 11px;
+  padding: 8px 10px;
+  backdrop-filter: blur(5px);
+  box-shadow:
+    0 0 14px rgba(245, 197, 24, 0.35),
+    0 6px 18px rgba(0, 0, 0, 0.65);
 }
-.mod-card.run { border-left-color: #38bdf8; }
-.mod-card-head { font-size: 9.5px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: #fc4c02; margin-bottom: 3px; }
-.mod-card.run .mod-card-head { color: #38bdf8; }
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.stat-item { text-align: center; }
-.stat-lbl { font-size: 8px; color: #cbd5e1; text-transform: uppercase; font-weight: 700; opacity: 0.9; }
-.stat-val { font-size: 14px; font-weight: 900; color: #fff; margin-top: 1px; text-shadow: 0 1px 6px rgba(0,0,0,0.7); }
-
-.flyer.layout-right .stats-panel { left: auto; right: 12px; bottom: 40px; width: 156px; text-align: right; }
-.flyer.layout-right .athlete-name { font-size: 16px; }
-.flyer.layout-right .mod-card { border-left: 1px solid rgba(255,255,255,0.14); border-right: 3px solid #fc4c02; }
-.flyer.layout-right .mod-card.run { border-right-color: #38bdf8; }
-.flyer.layout-right .stats-grid { grid-template-columns: 1fr 1fr; gap: 6px; }
-.flyer.layout-right .stat-item { text-align: right; }
-
-.controls-bottom {
-  width: 100%; background: #171c24; border: 1px solid #2b323d;
-  border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 10px;
+.mod-card.run {
+  border-color: rgba(245, 197, 24, 0.82);
+  border-left: 4px solid #38bdf8;
 }
-.zoom-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: #cbd5e1; }
-.zoom-row input[type="range"] { flex: 1; accent-color: #fc4c02; }
+
+/* Layout Dados à Direita também acima do rodapé e com borda dourada */
+.flyer.layout-right .stats-panel {
+  left: auto;
+  right: 12px;
+  bottom: 68px;
+  width: 158px;
+  text-align: right;
+}
+.flyer.layout-right .mod-card {
+  border: 1.5px solid rgba(245, 197, 24, 0.82);
+  border-right: 4px solid #fc4c02;
+}
+.flyer.layout-right .mod-card.run {
+  border-color: rgba(245, 197, 24, 0.82);
+  border-right: 4px solid #38bdf8;
+}
