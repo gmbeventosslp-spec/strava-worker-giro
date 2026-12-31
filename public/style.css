@@ -128,13 +128,13 @@ textarea {
   flex-direction: column;
   gap: 2px;
   padding: 9px 10px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .toggle-btn .t-lbl {
   font-size: 9px;
   text-transform: uppercase;
-  opacity: 0.85;
+  opacity: 0.88;
   letter-spacing: 0.8px;
   font-weight: 700;
 }
@@ -142,6 +142,17 @@ textarea {
 .toggle-btn strong {
   font-size: 13px;
   font-weight: 900;
+}
+
+/* Cor dinâmica do botão alternado de Modalidade */
+.toggle-btn.mod-pedal {
+  background: #fc4c02 !important;
+  color: #ffffff !important;
+}
+
+.toggle-btn.mod-walk {
+  background: #0284c7 !important;
+  color: #ffffff !important;
 }
 
 .info-box {
@@ -322,57 +333,65 @@ textarea {
   font-weight: 800;
   letter-spacing: 1.6px;
   text-transform: uppercase;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
+/* Glow (brilho externo + sombra escura) no nome do atleta */
 .athlete-name {
-  font-size: 20px;
+  font-size: 21px;
   font-weight: 900;
   text-transform: uppercase;
   line-height: 1.05;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.85);
+  color: #ffffff;
+  text-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.95),
+    0 0 12px rgba(0, 0, 0, 0.85),
+    0 0 18px rgba(245, 197, 24, 0.45);
 }
 
 .athlete-city {
   font-size: 10.5px;
-  color: #cbd5e1;
+  color: #e2e8f0;
   font-weight: 600;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
 }
 
-/* Card da atividade com borda dourada e leve brilho */
+/* Card da atividade com fundo levemente transparente + borda dourada com brilho */
 .mod-card {
-  background: rgba(12, 16, 23, 0.88);
-  border: 1.5px solid rgba(245, 197, 24, 0.82);
+  background: rgba(12, 16, 23, 0.62);
+  border: 1.5px solid rgba(245, 197, 24, 0.85);
   border-left: 4px solid #fc4c02;
-  border-radius: 11px;
-  padding: 8px 10px;
-  backdrop-filter: blur(5px);
+  border-radius: 12px;
+  padding: 10px 12px;
+  backdrop-filter: blur(6px);
   box-shadow:
     0 0 14px rgba(245, 197, 24, 0.35),
-    0 6px 18px rgba(0, 0, 0, 0.65);
+    0 6px 18px rgba(0, 0, 0, 0.55);
 }
 
 .mod-card.run {
-  border-color: rgba(245, 197, 24, 0.82);
+  border-color: rgba(245, 197, 24, 0.85);
   border-left: 4px solid #38bdf8;
 }
 
 .mod-card-head {
-  font-size: 9.5px;
+  font-size: 10px;
   font-weight: 800;
   letter-spacing: 1px;
   text-transform: uppercase;
   color: #fc4c02;
-  margin-bottom: 3px;
+  margin-bottom: 5px;
 }
 
 .mod-card.run .mod-card-head {
   color: #38bdf8;
 }
 
+/* Grade de 3 colunas (sem Elevação) com números maiores */
 .stats-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
 }
 
 .stat-item {
@@ -380,22 +399,23 @@ textarea {
 }
 
 .stat-lbl {
-  font-size: 8px;
-  color: #cbd5e1;
+  font-size: 9px;
+  color: #e2e8f0;
   text-transform: uppercase;
   font-weight: 700;
-  opacity: 0.9;
+  letter-spacing: 0.4px;
 }
 
 .stat-val {
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 900;
-  color: #fff;
-  margin-top: 1px;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7);
+  color: #ffffff;
+  margin-top: 2px;
+  line-height: 1.1;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
 }
 
-/* Layout Dados à Direita */
+/* Layout Dados à Direita: 1 coluna empilhada bem legível */
 .flyer.layout-right .stats-panel {
   left: auto;
   right: 12px;
@@ -409,22 +429,26 @@ textarea {
 }
 
 .flyer.layout-right .mod-card {
-  border: 1.5px solid rgba(245, 197, 24, 0.82);
+  border: 1.5px solid rgba(245, 197, 24, 0.85);
   border-right: 4px solid #fc4c02;
 }
 
 .flyer.layout-right .mod-card.run {
-  border-color: rgba(245, 197, 24, 0.82);
+  border-color: rgba(245, 197, 24, 0.85);
   border-right: 4px solid #38bdf8;
 }
 
 .flyer.layout-right .stats-grid {
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
+  grid-template-columns: 1fr;
+  gap: 7px;
 }
 
 .flyer.layout-right .stat-item {
   text-align: right;
+}
+
+.flyer.layout-right .stat-val {
+  font-size: 18px;
 }
 
 /* Controles inferiores */
