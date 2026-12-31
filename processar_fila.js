@@ -152,8 +152,8 @@ async function coletarAtleta(context, linkRaw) {
         '3': 'Caminhada'
       };
 
-      // Detecta o nome real do esporte pelas pistas da aba/ícone no HTML do Strava
-      function detectarNomeEsporte(bloco, sId) {
+      // Detecta o nome real do esporte pelas pistas da aba/ícone ou velocidade média (km/h)
+      function detectarNomeEsporte(bloco, sId, distStr, tempoStr) {
         const container = bloco.closest('.section.comparison') || document;
         const aba =
           container.querySelector(`[data-sport="${sId}"], [href="#sport-${sId}"], a[data-id="${sId}"], li.sport-${sId}`) ||
@@ -164,6 +164,8 @@ async function coletarAtleta(context, linkRaw) {
           aba?.getAttribute('aria-label'),
           aba?.querySelector('img')?.getAttribute('alt'),
           aba?.querySelector('[title]')?.getAttribute('title'),
+          aba?.querySelector('use')?.getAttribute('xlink:href'),
+          aba?.querySelector('use')?.getAttribute('href'),
           bloco.querySelector('h2, h3, h4, .title, .sport-name, caption, thead th')?.innerText,
           aba?.innerText
         ].filter(Boolean).join(' ').toLowerCase();
@@ -172,6 +174,16 @@ async function coletarAtleta(context, linkRaw) {
         if (/corrida|correr|run\b|running|trail/i.test(pistas)) return 'Corrida';
         if (/caminhada|caminhar|walk\b|trilha|hike|hiking/i.test(pistas)) return 'Caminhada';
         if (/nata[çc]|swim/i.test(pistas)) return 'Natação';
+
+        // Critério de desempate pela velocidade média (km/h) quando o Strava omite o rótulo do ícone
+        const distNum = parseFloat(String(distStr || '').replace(/\./g, '').replace(',', '.')) || 0;
+        const hMatch = String(tempoStr || '').match(/(\d+)\s*h/i);
+        const mMatch = String(tempoStr || '').match(/(\d+)\s*m/i);
+        const horas = (hMatch ? parseInt(hMatch[1], 10) : 0) + (mMatch ? parseInt(mMatch[1], 10) / 60 : 0);
+        if (distNum > 0 && horas > 0) {
+          const velMedia = distNum / horas;
+          if (velMedia >= 13) return 'Pedalada';
+        }
 
         return MAPA_ESPORTES[sId] || `Modalidade ${sId}`;
       }
@@ -209,17 +221,20 @@ async function coletarAtleta(context, linkRaw) {
         const ativNum = parseInt(String(qtdAtiv).replace(/\D/g, ''), 10) || 0;
 
         if (ativNum > 0) {
+          const distStr = dadosAno['Distância'] || dadosAno['Distance'] || '0 km';
+          const tempoStr = (dadosAno['Tempo'] || dadosAno['Time'] || '0h 00m').replace('min', 'm');
+
           modalidades.push({
             id: sId,
-            nome: detectarNomeEsporte(bloco, sId),
+            nome: detectarNomeEsporte(bloco, sId, distStr, tempoStr),
             atividades: qtdAtiv,
-            distancia: dadosAno['Distância'] || dadosAno['Distance'] || '0 km',
+            distancia: distStr,
             elevacao:
               Object.entries(dadosAno).find(([k]) => /elev/i.test(k))?.[1] ||
               dadosAno['Elevação'] ||
               dadosAno['Elevation'] ||
               '0 m',
-            tempo: (dadosAno['Tempo'] || dadosAno['Time'] || '0h 00m').replace('min', 'm')
+            tempo: tempoStr
           });
         }
       });
