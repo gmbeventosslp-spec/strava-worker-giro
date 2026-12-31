@@ -145,67 +145,33 @@ async function coletarAtleta(context, linkRaw) {
     await sleepRandom(3000, 5000);
 
     const dados = await page.evaluate((id) => {
+      // Mapeamento exato do Strava baseado no HTML real (.sport-X-tab)
       const MAPA_ESPORTES = {
-        '0': 'Corrida',
-        '1': 'Pedalada',
+        '0': 'Pedalada',
+        '1': 'Corrida',
         '2': 'Natação',
         '3': 'Caminhada'
       };
 
-      function classificarPorTexto(texto) {
-        const t = String(texto || '').toLowerCase();
-        if (/pedalada|ciclismo|bike|ride|cycling|mtb|gravel/i.test(t)) return 'Pedalada';
-        if (/corrida|correr|run\b|running|trail/i.test(t)) return 'Corrida';
-        if (/caminhada|caminhar|walk\b|trilha|hike|hiking/i.test(t)) return 'Caminhada';
-        if (/nata[çc]|swim/i.test(t)) return 'Natação';
-        return null;
-      }
+      function detectarNomeEsporte(bloco, sId) {
+        // 1) Busca o botão exato da aba daquele esporte dentro da tabela (ex.: button.sport-0-tab)
+        const btnTab =
+          bloco.querySelector(`button.sport-${sId}-tab`) ||
+          document.querySelector(`.section.comparison button.sport-${sId}-tab`);
 
-      function detectarNomeEsporte(bloco, sId, distStr, tempoStr) {
-        // 1) Procura o rótulo APENAS dentro do próprio bloco da modalidade
-        const textoInterno = [
-          bloco.getAttribute('title'),
-          bloco.getAttribute('aria-label'),
-          bloco.querySelector('h2, h3, h4, .title, .sport-name, caption, thead th')?.innerText,
-          bloco.querySelector('use')?.getAttribute('xlink:href'),
-          bloco.querySelector('use')?.getAttribute('href'),
-          bloco.querySelector('img')?.getAttribute('alt')
-        ].filter(Boolean).join(' ');
+        if (btnTab) {
+          const titulo = (btnTab.getAttribute('title') || '').trim();
+          const iconClasses = btnTab.querySelector('.app-icon')?.className || '';
+          const pista = `${titulo} ${iconClasses}`.toLowerCase();
 
-        const achouInterno = classificarPorTexto(textoInterno);
-        if (achouInterno) return achouInterno;
-
-        // 2) Se não achou dentro do bloco, procura a aba ESPECÍFICA daquele sId
-        const aba = document.querySelector(
-          `[data-sport="${sId}"], [href="#sport-${sId}"], li.sport-${sId}`
-        );
-        if (aba) {
-          const textoAba = [
-            aba.getAttribute('title'),
-            aba.getAttribute('aria-label'),
-            aba.querySelector('img')?.getAttribute('alt'),
-            aba.querySelector('[title]')?.getAttribute('title'),
-            aba.querySelector('use')?.getAttribute('xlink:href'),
-            aba.querySelector('use')?.getAttribute('href'),
-            aba.innerText
-          ].filter(Boolean).join(' ');
-
-          const achouAba = classificarPorTexto(textoAba);
-          if (achouAba) return achouAba;
+          if (/icon-ride|pedalada|ciclismo|bike|ride/i.test(pista)) return 'Pedalada';
+          if (/icon-run|corrida|correr|run\b/i.test(pista)) return 'Corrida';
+          if (/icon-walk|icon-hike|caminhada|caminhar|walk\b|hike/i.test(pista)) return 'Caminhada';
+          if (/icon-swim|nata[çc]|swim/i.test(pista)) return 'Natação';
+          if (titulo) return titulo;
         }
 
-        // 3) Fallback individual pela velocidade média (km/h)
-        const distNum = parseFloat(String(distStr || '').replace(/\./g, '').replace(',', '.')) || 0;
-        const hMatch = String(tempoStr || '').match(/(\d+)\s*h/i);
-        const mMatch = String(tempoStr || '').match(/(\d+)\s*m/i);
-        const horas = (hMatch ? parseInt(hMatch[1], 10) : 0) + (mMatch ? parseInt(mMatch[1], 10) / 60 : 0);
-        if (distNum > 0 && horas > 0) {
-          const vel = distNum / horas;
-          if (vel >= 15) return 'Pedalada';
-          if (vel >= 7.5) return 'Corrida';
-          return 'Caminhada';
-        }
-
+        // 2) Fallback com o mapeamento exato do Strava
         return MAPA_ESPORTES[sId] || `Modalidade ${sId}`;
       }
 
@@ -246,7 +212,7 @@ async function coletarAtleta(context, linkRaw) {
 
           modalidades.push({
             id: sId,
-            nome: detectarNomeEsporte(bloco, sId, distStr, tempoStr),
+            nome: detectarNomeEsporte(bloco, sId),
             atividades: qtdAtiv,
             distancia: distStr,
             elevacao:
