@@ -238,7 +238,7 @@ function renderFlyerStats() {
   document.getElementById('fModCard').classList.toggle('run', isRun);
   document.getElementById('fModNome').textContent = m.nome;
   document.getElementById('fAtiv').textContent = m.atividades || '0';
-  document.getElementById('fDist').textContent = m.distancia || '0 km';
+  document.getElementById('fDist').textContent = formatarDistanciaBR(m.distancia);
   document.getElementById('fTempo').textContent = m.tempo || '0h';
 }
 
