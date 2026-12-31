@@ -152,37 +152,58 @@ async function coletarAtleta(context, linkRaw) {
         '3': 'Caminhada'
       };
 
-      // Detecta o nome real do esporte pelas pistas da aba/ícone ou velocidade média (km/h)
+      function classificarPorTexto(texto) {
+        const t = String(texto || '').toLowerCase();
+        if (/pedalada|ciclismo|bike|ride|cycling|mtb|gravel/i.test(t)) return 'Pedalada';
+        if (/corrida|correr|run\b|running|trail/i.test(t)) return 'Corrida';
+        if (/caminhada|caminhar|walk\b|trilha|hike|hiking/i.test(t)) return 'Caminhada';
+        if (/nata[çc]|swim/i.test(t)) return 'Natação';
+        return null;
+      }
+
       function detectarNomeEsporte(bloco, sId, distStr, tempoStr) {
-        const container = bloco.closest('.section.comparison') || document;
-        const aba =
-          container.querySelector(`[data-sport="${sId}"], [href="#sport-${sId}"], a[data-id="${sId}"], li.sport-${sId}`) ||
-          bloco;
-
-        const pistas = [
-          aba?.getAttribute('title'),
-          aba?.getAttribute('aria-label'),
-          aba?.querySelector('img')?.getAttribute('alt'),
-          aba?.querySelector('[title]')?.getAttribute('title'),
-          aba?.querySelector('use')?.getAttribute('xlink:href'),
-          aba?.querySelector('use')?.getAttribute('href'),
+        // 1) Procura o rótulo APENAS dentro do próprio bloco da modalidade
+        const textoInterno = [
+          bloco.getAttribute('title'),
+          bloco.getAttribute('aria-label'),
           bloco.querySelector('h2, h3, h4, .title, .sport-name, caption, thead th')?.innerText,
-          aba?.innerText
-        ].filter(Boolean).join(' ').toLowerCase();
+          bloco.querySelector('use')?.getAttribute('xlink:href'),
+          bloco.querySelector('use')?.getAttribute('href'),
+          bloco.querySelector('img')?.getAttribute('alt')
+        ].filter(Boolean).join(' ');
 
-        if (/pedalada|ciclismo|bike|ride|cycling|mtb|gravel/i.test(pistas)) return 'Pedalada';
-        if (/corrida|correr|run\b|running|trail/i.test(pistas)) return 'Corrida';
-        if (/caminhada|caminhar|walk\b|trilha|hike|hiking/i.test(pistas)) return 'Caminhada';
-        if (/nata[çc]|swim/i.test(pistas)) return 'Natação';
+        const achouInterno = classificarPorTexto(textoInterno);
+        if (achouInterno) return achouInterno;
 
-        // Critério de desempate pela velocidade média (km/h) quando o Strava omite o rótulo do ícone
+        // 2) Se não achou dentro do bloco, procura a aba ESPECÍFICA daquele sId
+        const aba = document.querySelector(
+          `[data-sport="${sId}"], [href="#sport-${sId}"], li.sport-${sId}`
+        );
+        if (aba) {
+          const textoAba = [
+            aba.getAttribute('title'),
+            aba.getAttribute('aria-label'),
+            aba.querySelector('img')?.getAttribute('alt'),
+            aba.querySelector('[title]')?.getAttribute('title'),
+            aba.querySelector('use')?.getAttribute('xlink:href'),
+            aba.querySelector('use')?.getAttribute('href'),
+            aba.innerText
+          ].filter(Boolean).join(' ');
+
+          const achouAba = classificarPorTexto(textoAba);
+          if (achouAba) return achouAba;
+        }
+
+        // 3) Fallback individual pela velocidade média (km/h)
         const distNum = parseFloat(String(distStr || '').replace(/\./g, '').replace(',', '.')) || 0;
         const hMatch = String(tempoStr || '').match(/(\d+)\s*h/i);
         const mMatch = String(tempoStr || '').match(/(\d+)\s*m/i);
         const horas = (hMatch ? parseInt(hMatch[1], 10) : 0) + (mMatch ? parseInt(mMatch[1], 10) / 60 : 0);
         if (distNum > 0 && horas > 0) {
-          const velMedia = distNum / horas;
-          if (velMedia >= 13) return 'Pedalada';
+          const vel = distNum / horas;
+          if (vel >= 15) return 'Pedalada';
+          if (vel >= 7.5) return 'Corrida';
+          return 'Caminhada';
         }
 
         return MAPA_ESPORTES[sId] || `Modalidade ${sId}`;
@@ -209,7 +230,6 @@ async function coletarAtleta(context, linkRaw) {
         const dadosAno = {};
         ytdBody.querySelectorAll('tr').forEach(tr => {
           const tds = tr.querySelectorAll('td');
-          // tds[0] = rótulo | tds[1] = valor do atleta | tds[2] = comparação (ignorado)
           if (tds.length >= 2) {
             const chave = tds[0].innerText.trim();
             const valor = tds[1].innerText.replace(/\s+/g, ' ').trim();
